@@ -131,7 +131,7 @@ type ProcessImportBatchOptions = {
  * Processes a batch of documents for import based on the import mode.
  *
  * For each document in the batch:
- * - create: Creates a new document (removes any existing ID)
+ * - create: Creates a new document (removes existing ID unless explicitly allowed)
  * - update: Finds existing document by matchField and updates it
  * - upsert: Updates if found, creates if not found
  *
@@ -189,7 +189,7 @@ async function processImportBatch({
 
       if (importMode === 'create') {
         const createData = { ...document }
-        if (!hasCustomIdField) {
+        if (!hasCustomIdField && !req.payload.db?.allowIDOnCreate) {
           delete createData.id
         }
 
@@ -466,7 +466,7 @@ async function processImportBatch({
           }
 
           const createData = { ...document }
-          if (!hasCustomIdField) {
+          if (!hasCustomIdField && !req.payload.db?.allowIDOnCreate) {
             delete createData.id
           }
 
